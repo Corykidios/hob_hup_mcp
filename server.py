@@ -21,7 +21,7 @@ from github import Github, GithubException
 from mcp.server.fastmcp import FastMCP
 from pydantic import BaseModel, ConfigDict, Field
 
-load_dotenv()
+load_dotenv(Path(__file__).parent / ".env")
 
 mcp = FastMCP("hob_hup_mcp")
 
