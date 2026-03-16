@@ -974,14 +974,18 @@ async def branch_pr(params: BranchPrInput) -> str:
     "readOnlyHint": True, "destructiveHint": False,
     "idempotentHint": True, "openWorldHint": False,
 })
-async def sysinfo(params: SysinfoInput) -> str:
+async def sysinfo(
+    sort_by: Optional[str] = "memory",
+    limit: Optional[int] = 10,
+    filter: Optional[str] = None,
+) -> str:
     """Read-only snapshot: CPU, memory, disk, uptime, top processes.
 
     Returns: JSON {ok, result} with cpu, memory, disks, uptime, top_processes.
     """
     try:
-        sort_key = "cpu_percent" if (params.sort_by or "memory").lower() == "cpu" else "memory_percent"
-        name_filter = (params.filter or "").lower()
+        sort_key = "cpu_percent" if (sort_by or "memory").lower() == "cpu" else "memory_percent"
+        name_filter = (filter or "").lower()
         cpu_pct = psutil.cpu_percent(interval=0.5)
         mem = psutil.virtual_memory()
         disks = []
@@ -1008,7 +1012,7 @@ async def sysinfo(params: SysinfoInput) -> str:
         top = [{"pid": p["pid"], "name": p["name"],
                 "cpu_pct": round(p.get("cpu_percent") or 0, 1),
                 "mem_pct": round(p.get("memory_percent") or 0, 2)}
-               for p in procs[: params.limit or 10]]
+               for p in procs[: limit or 10]]
         return json.dumps({"ok": True, "result": {
             "platform": platform.system(),
             "cpu": {"cores": psutil.cpu_count(), "percent": cpu_pct},
